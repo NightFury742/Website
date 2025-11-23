@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { getSortedProjects } from '~/utils'
+import ProjectCard from '~/components/ProjectCard.astro'
+
+const projects = await getSortedProjects()
+const displayedProjects = projects.reverse().slice(0, 6)
+---
+
+{
+  displayedProjects.length > 0 ? (
+    <div class="flex flex-col gap-6 my-5">
+      {
+        displayedProjects.map((project) => (
+          <ProjectCard project={project} />
+        ))
+      }
+    </div>
+  ) : (
+    <p class="text-foreground/60 my-5">Running low on creative juices. Check back soon!</p>
+  )
+}
+

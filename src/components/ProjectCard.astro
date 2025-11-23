@@ -1,0 +1,87 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { render } from 'astro:content'
+import Tags from '~/components/Tags.astro'
+import type { Collation } from '~/types'
+import { TagsGroup } from '~/utils'
+import IconChevronsRight from '~/icons/chevrons-right.svg'
+
+interface Props {
+  project: CollectionEntry<'projects'>
+}
+
+const { project } = Astro.props
+
+const { remarkPluginFrontmatter } = await render(project)
+const fullDescription = remarkPluginFrontmatter.description || project.data.description || ''
+// Limit description to 20 words
+const wordLimit = 20
+const words = fullDescription.split(/\s+/)
+const truncatedDescription = words.length > wordLimit 
+  ? words.slice(0, wordLimit).join(' ') + '...'
+  : fullDescription
+
+let tags: Collation<'posts'>[] | undefined
+if (project.data.tags && project.data.tags.length > 0) {
+  const tagsGroup = await TagsGroup.build()
+  tags = tagsGroup.matchMany(project.data.tags)
+}
+---
+
+<article class="w-full bg-accent/3 hover:bg-accent/7 border-1 border-accent/10 hover:border-accent/30 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-lg flex flex-col md:flex-row group">
+  {project.data.coverImage && (
+    <div class="w-full md:w-64 lg:w-72 flex-shrink-0 h-48 md:h-auto md:aspect-square overflow-hidden bg-accent/5 order-1 md:order-2">
+      <img
+        src={project.data.coverImage.src.src}
+        alt={project.data.coverImage.alt}
+        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+      />
+    </div>
+  )}
+  <div class="flex-1 p-4 md:p-5 flex flex-col justify-between order-2 md:order-1">
+    <div class="block">
+      <h3 class="text-xl md:text-2xl font-semibold text-heading1 mb-2 group-hover:text-accent transition-colors">
+        {project.data.title}
+      </h3>
+      {truncatedDescription && (
+        <p class="text-sm md:text-base text-foreground/80 mb-3">
+          {truncatedDescription}
+        </p>
+      )}
+    </div>
+    <div class="flex flex-col gap-2 mt-2">
+      {
+        tags && (
+          <div class="mb-4">
+            <Tags tags={tags} />
+          </div>
+        )
+      }
+      <div class="flex gap-3 flex-wrap">
+        {project.data.repositoryUrl && (
+          <a
+            class="button flex items-center !pl-3.5"
+            href={project.data.repositoryUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repo
+            <IconChevronsRight class="size-5 ml-2" />
+          </a>
+        )}
+        {project.data.demoUrl && (
+          <a
+            class="button flex items-center !pl-3.5"
+            href={project.data.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open
+            <IconChevronsRight class="size-5 ml-2" />
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</article>
+

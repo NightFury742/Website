@@ -1,0 +1,35 @@
+---
+import GitHubActivityCalendar from '~/components/GitHubActivityCalendar.astro'
+import SocialLinks from '~/components/SocialLinks.astro'
+import siteConfig from '~/site.config'
+import MarkdownIt from 'markdown-it'
+
+const md = new MarkdownIt()
+
+interface Props {
+  title: string
+  description: string
+  githubCalendar?: string
+}
+const { title, description, githubCalendar } = Astro.props
+const descriptionHtml = md.render(description)
+---
+
+<div class="my-6 md:mx-2">
+  <div class="max-w-full mb-8 flex flex-col items-center">
+    <div class:list={['mt-4 mx-4 mb-0 max-w-full prose text-center']}>
+      <h1 class="text-3xl md:text-4xl font-bold mb-4">{title}</h1>
+      <div class="text-lg" set:html={descriptionHtml} />
+    </div>
+    {siteConfig.socialLinks && (
+      <div class="mb-4 flex justify-center">
+        <SocialLinks socialLinks={siteConfig.socialLinks} exclude={['rss']} />
+      </div>
+    )}
+  </div>
+  {githubCalendar && (
+    <div class="flex justify-center">
+      <GitHubActivityCalendar username={githubCalendar} />
+    </div>
+  )}
+</div>

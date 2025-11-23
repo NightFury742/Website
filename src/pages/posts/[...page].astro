@@ -1,0 +1,46 @@
+---
+import type { GetStaticPaths } from 'astro'
+import Layout from '~/layouts/Layout.astro'
+import { getSortedPosts } from '~/utils'
+import Pagination from '~/components/Pagination.astro'
+import siteConfig from '~/site.config'
+import PostPreview from '~/components/PostPreview.astro'
+import PageHeader from '~/components/PageHeader.astro'
+
+// Note: Pagination like '/', '/2', '/3' only works with spread param like [...page]
+export const prerender = true
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const sortedPosts = await getSortedPosts()
+  // Ensure at least one page is generated even if there are no posts
+  if (sortedPosts.length === 0) {
+    return paginate([], { pageSize: siteConfig.pageSize })
+  }
+  return paginate(sortedPosts.reverse(), { pageSize: siteConfig.pageSize })
+}) satisfies GetStaticPaths
+
+const { page } = Astro.props
+const pageTitle = 'Posts' + (page.currentPage > 1 ? ` - Page ${page.currentPage}` : '')
+---
+
+<Layout title={pageTitle} description="All posts">
+  <div class="mt-2 sm:mt-0">
+    <PageHeader />
+    {
+      page.data.length > 0 ? (
+        <>
+          {page.data.map((post) => <PostPreview post={post} />)}
+          <Pagination
+            prevLink={page.url.prev ? page.url.prev : undefined}
+            prevText="Newer Posts"
+            nextLink={page.url.next ? page.url.next : undefined}
+            nextText="Older Posts"
+          />
+        </>
+      ) : (
+        <p class="text-foreground/60 my-5">Subject is a bit lazy. Check back soon!</p>
+      )
+    }
+  </div>
+</Layout>
+

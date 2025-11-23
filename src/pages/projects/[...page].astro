@@ -1,0 +1,48 @@
+---
+import type { GetStaticPaths } from 'astro'
+import Layout from '~/layouts/Layout.astro'
+import { getSortedProjects } from '~/utils'
+import Pagination from '~/components/Pagination.astro'
+import siteConfig from '~/site.config'
+import ProjectCard from '~/components/ProjectCard.astro'
+import PageHeader from '~/components/PageHeader.astro'
+
+// Note: Pagination like '/', '/2', '/3' only works with spread param like [...page]
+export const prerender = true
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const sortedProjects = await getSortedProjects()
+  // Ensure at least one page is generated even if there are no projects
+  if (sortedProjects.length === 0) {
+    return paginate([], { pageSize: siteConfig.pageSize })
+  }
+  return paginate(sortedProjects.reverse(), { pageSize: siteConfig.pageSize })
+}) satisfies GetStaticPaths
+
+const { page } = Astro.props
+const pageTitle = 'Projects' + (page.currentPage > 1 ? ` - Page ${page.currentPage}` : '')
+---
+
+<Layout title={pageTitle} description="All projects">
+  <div class="mt-2 sm:mt-0">
+    <PageHeader />
+    {
+      page.data.length > 0 ? (
+        <>
+          <div class="flex flex-col gap-6 my-5">
+            {page.data.map((project) => <ProjectCard project={project} />)}
+          </div>
+          <Pagination
+            prevLink={page.url.prev ? page.url.prev : undefined}
+            prevText="Newer Projects"
+            nextLink={page.url.next ? page.url.next : undefined}
+            nextText="Older Projects"
+          />
+        </>
+      ) : (
+        <p class="text-foreground/60 my-5">Running low on creative juices. Check back soon!</p>
+      )
+    }
+  </div>
+</Layout>
+

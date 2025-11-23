@@ -1,0 +1,70 @@
+---
+import Layout from '~/layouts/Layout.astro'
+import { getSortedPosts } from '~/utils'
+import { getCollection } from 'astro:content'
+import PostPreview from '~/components/PostPreview.astro'
+import Pagination from '~/components/Pagination.astro'
+import BlockHeader from '~/components/BlockHeader.astro'
+import HomeBanner from '~/components/HomeBanner.astro'
+import TagsSection from '~/components/TagsSection.astro'
+
+const home = await getCollection('home')
+let homeTitle
+let homeDescription
+let homeGithubCalendar
+if (home.length > 0) {
+  const homeEntry = home[0]
+  homeTitle = homeEntry.data.title
+  homeDescription = homeEntry.data.description
+  homeGithubCalendar = homeEntry.data.githubCalendar
+}
+const sortedPosts = await getSortedPosts()
+const postsHaveTags = sortedPosts.some(
+  (post) => post.data.tags && post.data.tags.length > 0,
+)
+---
+
+<Layout>
+  {
+    homeTitle && (
+      <HomeBanner 
+        title={homeTitle}
+        description={homeDescription}
+        githubCalendar={homeGithubCalendar}
+      />
+    )
+  }
+  {
+    sortedPosts.length > 0 && postsHaveTags && (
+      <section>
+        <BlockHeader>Tags</BlockHeader>
+        <TagsSection posts={sortedPosts} />
+      </section>
+    )
+  }
+  {
+    sortedPosts.length > 0 ? (
+      <section>
+        <BlockHeader>Latest Posts</BlockHeader>
+        {sortedPosts
+          .reverse()
+          .slice(0, 3)
+          .map((post) => (
+            <PostPreview post={post} />
+          ))}
+        <Pagination nextLink="/posts" nextText="All Posts" />
+      </section>
+    ) : (
+      <section>
+        <BlockHeader>Latest Posts</BlockHeader>
+        <p class="text-foreground/60 my-5">Subject is a bit lazy. Check back soon!</p>
+      </section>
+    )
+  }
+</Layout>
+
+<style is:global>
+  a.heading-anchor {
+    display: none !important;
+  }
+</style>
